@@ -1,0 +1,10 @@
+---
+description: HTTP types stay in the feature that owns them
+alwaysApply: true
+---
+
+# Feature HTTP
+
+Controllers and response records live in the feature module that owns the behavior. A package named `api` that holds every endpoint, and a type that holds every response record, are forbidden.
+
+Catalog owns product, shelf, category, tag, and search responses. Cart owns cart requests and responses. Order owns checkout, shipment, and receipt responses. Shop owns the shop snapshot and calls other modules only through their public APIs.

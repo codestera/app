@@ -1,0 +1,59 @@
+{
+  "uid": "corner-records",
+  "title": "Records",
+  "schemaVersion": 39,
+  "tags": ["corner", "data"],
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Committed orders",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "corner_records_orders" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Unpublished events",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "targets": [
+        { "refId": "A", "expr": "corner_records_unpublished" },
+        { "refId": "B", "expr": "corner_records_unpublished_age_seconds" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Cancels still open",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "corner_records_cancels_pending" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Listener schema failures",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [{ "refId": "A", "expr": "sum(rate(shop_listener_failures_total{schema=\"true\"}[1m]))" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Listener failures that are not schema breaks",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [{ "refId": "A", "expr": "sum(rate(shop_listener_failures_total{schema=\"false\"}[1m]))" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Claim, order, OrderPlaced, and shipped job counts",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 16 },
+      "targets": [
+        { "refId": "A", "expr": "corner_chain_claims" },
+        { "refId": "B", "expr": "corner_chain_orders" },
+        { "refId": "C", "expr": "corner_chain_order_placed" },
+        { "refId": "D", "expr": "corner_chain_shipped_jobs" }
+      ]
+    }
+  ]
+}

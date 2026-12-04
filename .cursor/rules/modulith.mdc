@@ -1,0 +1,18 @@
+---
+description: Spring Modulith boundaries are enforced by a failing test
+alwaysApply: true
+---
+
+# Modular monolith
+
+This application is one Spring Boot process split into Spring Modulith modules.
+
+Each module has one public API package. Entities, Spring Data repositories, Redis stores, and HTTP records are internal to the module that owns that data.
+
+A module calls another module only through the public API. Injecting another module's entity, repository, store, or controller is a violation.
+
+Required in the unit test suite: `ApplicationModules.verify()`. Spring Modulith implements that check with ArchUnit. It rejects cycles, access to another module's internal packages, and any dependency not listed in `@ApplicationModule(allowedDependencies)`. Do not add a second ArchUnit suite that repeats those rules. An extra ArchUnit rule, if one is actually needed, is registered with `VerificationOptions` on that same verify call.
+
+The shopper path is the integration suite. It is not part of `gradlew test`.
+
+A type that assembles a shop snapshot or a checkout calls public APIs. It does not reach into another module's persistence.

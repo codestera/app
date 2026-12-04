@@ -1,0 +1,3 @@
+ALTER TABLE fulfillment_job ADD COLUMN shipped_at TIMESTAMPTZ;
+ALTER TABLE fulfillment_job ADD COLUMN blocked BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE receipt_outbox ADD COLUMN sent_at TIMESTAMPTZ;

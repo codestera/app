@@ -1,0 +1,102 @@
+groups:
+  - name: corner
+    rules:
+      - alert: ShopDown
+        expr: up{job="shop"} == 0
+        labels:
+          severity: page
+        annotations:
+          summary: The shop Prometheus scrape is down
+      - alert: PostgresDown
+        expr: pg_up == 0
+        labels:
+          severity: page
+        annotations:
+          summary: Postgres exporter cannot reach the database
+      - alert: SchemaBreak
+        expr: increase(shop_listener_failures_total{schema="true"}[5m]) > 0
+        labels:
+          severity: page
+        annotations:
+          summary: A Kafka record failed to deserialize in the 5 minute short window
+      - alert: PoolQueued
+        expr: hikaricp_connections_pending > 0
+        labels:
+          severity: page
+        annotations:
+          summary: A checkout thread is waiting on the Hikari pool
+      - alert: UnderReplicatedPartitions
+        expr: sum(kafka_topic_partition_under_replicated_partition) > 0
+        labels:
+          severity: page
+        annotations:
+          summary: A Kafka partition has fewer in-sync replicas than its replica count
+      - alert: GiftCardDiscounted
+        expr: corner_invariants_gift_card_discounted > 0
+        labels:
+          severity: page
+        annotations:
+          summary: A gift card line was sold below its list price
+      - alert: StockNegative
+        expr: corner_invariants_stock_negative > 0
+        labels:
+          severity: page
+        annotations:
+          summary: A stock row is below zero
+      - alert: PaymentMismatch
+        expr: corner_payment_payment_mismatch > 0
+        labels:
+          severity: page
+        annotations:
+          summary: A captured charge does not match the order total in cents
+      - alert: OrderWithoutPlacedEvent
+        expr: corner_chain_orders > corner_chain_order_placed
+        labels:
+          severity: page
+        annotations:
+          summary: A committed order has no OrderPlaced publication
+      - alert: CheckoutFastBurn
+        expr: |
+          (
+            sum(rate(http_server_requests_seconds_count{uri="/api/checkout",status=~"5.."}[1h]))
+              / sum(rate(http_server_requests_seconds_count{uri="/api/checkout"}[1h]))
+          ) > (14.4 * max(corner_slo_error_budget_ratio))
+          and
+          (
+            sum(rate(http_server_requests_seconds_count{uri="/api/checkout",status=~"5.."}[5m]))
+              / sum(rate(http_server_requests_seconds_count{uri="/api/checkout"}[5m]))
+          ) > (14.4 * max(corner_slo_error_budget_ratio))
+        labels:
+          severity: page
+        annotations:
+          summary: Checkout errors are burning the budget at 14.4 on both 1 hour and 5 minutes
+      - alert: CheckoutMediumBurn
+        expr: |
+          (
+            sum(rate(http_server_requests_seconds_count{uri="/api/checkout",status=~"5.."}[6h]))
+              / sum(rate(http_server_requests_seconds_count{uri="/api/checkout"}[6h]))
+          ) > (6 * max(corner_slo_error_budget_ratio))
+          and
+          (
+            sum(rate(http_server_requests_seconds_count{uri="/api/checkout",status=~"5.."}[30m]))
+              / sum(rate(http_server_requests_seconds_count{uri="/api/checkout"}[30m]))
+          ) > (6 * max(corner_slo_error_budget_ratio))
+        labels:
+          severity: page
+        annotations:
+          summary: Checkout errors are burning the budget at 6 on both 6 hours and 30 minutes
+      - alert: CheckoutSlowBurn
+        expr: |
+          (
+            sum(rate(http_server_requests_seconds_count{uri="/api/checkout",status=~"5.."}[3d]))
+              / sum(rate(http_server_requests_seconds_count{uri="/api/checkout"}[3d]))
+          ) > max(corner_slo_error_budget_ratio)
+          and
+          (
+            sum(rate(http_server_requests_seconds_count{uri="/api/checkout",status=~"5.."}[6h]))
+              / sum(rate(http_server_requests_seconds_count{uri="/api/checkout"}[6h]))
+          ) > max(corner_slo_error_budget_ratio)
+        labels:
+          severity: ticket
+        annotations:
+          summary: Checkout errors are burning the budget at 1 on both 3 days and 6 hours

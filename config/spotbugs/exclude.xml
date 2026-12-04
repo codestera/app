@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!-- SpotBugs 4.10 flags every record component and every Spring constructor
+         argument. Records return their components, and beans are stored so the
+         object can call them. Product.tags() returns the Set.copyOf taken in
+         the constructor. -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- Finalizer attacks do not apply. Finalization is disabled since Java 18.
+         Product rejects a blank sku, a blank name, a non-positive price, and an
+         empty tag set in the constructor. -->
+    <Match>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    </Match>
+</FindBugsFilter>

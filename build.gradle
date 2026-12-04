@@ -1,0 +1,96 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.0.8'
+	id 'io.spring.dependency-management' version '1.1.7'
+	id 'com.github.spotbugs' version '6.5.11'
+}
+
+group = 'com.fgc'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	implementation 'org.springframework.boot:spring-boot-starter-jackson'
+	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-liquibase'
+	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+	implementation 'org.springframework.boot:spring-boot-starter-session-data-redis'
+	implementation 'org.springframework.boot:spring-boot-starter-data-elasticsearch'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+	implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+	implementation 'com.okta.spring:okta-spring-boot-starter:3.1.0'
+	implementation 'org.springframework.modulith:spring-modulith-starter-core:2.0.4'
+	implementation 'org.springframework.modulith:spring-modulith-starter-jdbc:2.0.4'
+	implementation 'org.springframework.modulith:spring-modulith-events-kafka:2.0.4'
+	implementation 'org.springframework.boot:spring-boot-starter-kafka'
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	implementation 'org.springframework.boot:spring-boot-starter-opentelemetry'
+	implementation 'io.micrometer:micrometer-registry-prometheus'
+	implementation 'com.google.guava:guava:33.7.1-jre'
+	implementation 'io.temporal:temporal-sdk:1.28.1'
+	implementation 'io.temporal:temporal-opentracing:1.28.1'
+	implementation 'io.opentelemetry:opentelemetry-opentracing-shim'
+	implementation 'io.opentracing:opentracing-util:0.33.0'
+	runtimeOnly 'org.postgresql:postgresql'
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'org.springframework.boot:spring-boot-starter-kafka'
+	testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
+	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+	testImplementation 'org.springframework.modulith:spring-modulith-starter-test:2.0.4'
+	testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+	testImplementation 'org.testcontainers:testcontainers'
+	testImplementation 'org.testcontainers:testcontainers-postgresql'
+	testImplementation 'org.testcontainers:testcontainers-elasticsearch'
+	testImplementation 'org.testcontainers:testcontainers-kafka'
+	testImplementation 'io.temporal:temporal-testing:1.28.1'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+spotbugs {
+	toolVersion = '4.10.4'
+	excludeFilter = file('config/spotbugs/exclude.xml')
+}
+
+testing {
+	suites {
+		integrationTest(JvmTestSuite) {
+			useJUnitJupiter()
+			dependencies {
+				implementation project()
+			}
+		}
+	}
+}
+
+configurations.named('integrationTestImplementation') {
+	extendsFrom(configurations.testImplementation)
+}
+configurations.named('integrationTestRuntimeOnly') {
+	extendsFrom(configurations.testRuntimeOnly)
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+
+tasks.named('check') {
+	dependsOn -= testing.suites.named('integrationTest')
+}
+
+tasks.named('integrationTest') {
+	def bootJar = project(':gateway').tasks.named('bootJar')
+	dependsOn bootJar
+	systemProperty 'corner.payment.jar', bootJar.get().archiveFile.get().asFile.absolutePath
+}

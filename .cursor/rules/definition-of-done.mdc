@@ -1,0 +1,23 @@
+---
+description: A behavior is unfinished until a test runs it on the production path
+alwaysApply: true
+---
+
+# Done means tested
+
+A behavior is unfinished until a test executes it through the production beans.
+
+`gradlew test` runs the unit tests and `ApplicationModules.verify()`. It does not start Postgres, Redis, or Elasticsearch.
+
+`gradlew integrationTest` is the shopper path: Testcontainers for Postgres, Redis, and Elasticsearch, plus a local OpenID server. It runs browse, search, OAuth login, cart create, add, undo, checkout, stock decrement, express-before-standard shipping, and confirmation email in checkout order. Run it when the change touches persistence, HTTP, login, search, or the checkout transaction. Do not run it to check a unit-level change.
+
+`gradlew check` runs the unit tests and SpotBugs. SpotBugs looks for bytecode bug patterns. It does not judge module boundaries.
+
+Forbidden:
+
+- Deleting, skipping, or weakening a test to make the build green
+- A unit test that instantiates a second in-memory version of a production store
+- Declaring a feature done because a class or a dependency exists
+- Money stored or calculated as `double`. Money is `BigDecimal` USD with scale 2
+
+Checkout prices a snapshot before it takes the cart-id lock. The order transaction commits stock, the order, the fulfillment job, the outbox row, and the customer. Redis is written after that commit.

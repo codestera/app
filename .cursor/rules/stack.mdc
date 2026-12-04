@@ -1,0 +1,22 @@
+---
+description: Postgres is Hibernate, shopper state is Redis, search and login stay on their starters
+alwaysApply: true
+---
+
+# Stack
+
+Postgres aggregates are Jakarta Persistence entities mapped by Hibernate and accessed through Spring Data repositories. The aggregates are products, stock, customers, orders, fulfillment jobs, and the confirmation-email outbox.
+
+The cart, the undo stack, and recently viewed skus are Redis. Recently viewed is an HTTP session attribute. Spring Session stores that session in Redis. There is no cart table.
+
+Schema changes are Liquibase changesets. `ddl-auto` is `validate` or `none`.
+
+Search queries go to Elasticsearch. Login goes through the OAuth2 client.
+
+Forbidden:
+
+- `JdbcClient`, `JdbcTemplate`, or native SQL as the store for a Postgres aggregate
+- A Hibernate store and a JDBC store for the same aggregate
+- A constructor that takes a null repository and switches to an in-memory implementation
+- Moving the cart, undo stack, or recently viewed into Postgres
+- Replacing Elasticsearch or the OAuth2 client with an in-process filter, a static list, or a skipped test

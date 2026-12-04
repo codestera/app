@@ -1,0 +1,50 @@
+{
+  "uid": "corner-resources",
+  "title": "Resources",
+  "schemaVersion": 39,
+  "tags": ["corner", "use"],
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Hikari connections pending",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "hikaricp_connections_pending" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Host CPU and run queue",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "targets": [
+        { "refId": "A", "expr": "1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[1m]))" },
+        { "refId": "B", "expr": "node_load1" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Postgres sessions and lock waits",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "targets": [
+        { "refId": "A", "expr": "pg_stat_activity_count" },
+        { "refId": "B", "expr": "pg_locks_count" }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Kafka consumer lag",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "targets": [{ "refId": "A", "expr": "kafka_consumergroup_lag{consumergroup=~\"corner-fulfillment|corner-notification\"}" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Temporal request failures",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "targets": [{ "refId": "A", "expr": "sum(rate(temporal_request_failure_total[1m]))" }]
+    }
+  ]
+}

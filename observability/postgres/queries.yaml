@@ -1,0 +1,73 @@
+corner_records:
+  query: |
+    SELECT
+      (SELECT COUNT(*) FROM shop_order) AS orders,
+      (SELECT COUNT(*) FROM event_publication WHERE completion_date IS NULL) AS unpublished,
+      (SELECT COUNT(*) FROM authorization_cancel WHERE cancelled_at IS NULL) AS cancels_pending,
+      (SELECT COALESCE(EXTRACT(EPOCH FROM (now() - MIN(publication_date))), 0) FROM event_publication WHERE completion_date IS NULL) AS unpublished_age_seconds
+  metrics:
+    - orders:
+        usage: GAUGE
+        description: Committed orders
+    - unpublished:
+        usage: GAUGE
+        description: Modulith events with no completion date
+    - cancels_pending:
+        usage: GAUGE
+        description: Authorizations still waiting to cancel
+    - unpublished_age_seconds:
+        usage: GAUGE
+        description: Age of the oldest unpublished event in seconds
+corner_chain:
+  query: |
+    SELECT
+      (SELECT COUNT(*) FROM checkout_claim) AS claims,
+      (SELECT COUNT(*) FROM shop_order) AS orders,
+      (SELECT COUNT(*) FROM event_publication WHERE event_type LIKE '%OrderPlaced') AS order_placed,
+      (SELECT COUNT(*) FROM event_publication WHERE event_type LIKE '%PaymentAuthorized') AS payment_authorized,
+      (SELECT COUNT(*) FROM event_publication WHERE event_type LIKE '%OrderShipped') AS order_shipped,
+      (SELECT COUNT(*) FROM fulfillment_job WHERE shipped = true) AS shipped_jobs
+  metrics:
+    - claims:
+        usage: GAUGE
+        description: Checkout claims
+    - orders:
+        usage: GAUGE
+        description: Orders
+    - order_placed:
+        usage: GAUGE
+        description: OrderPlaced publications
+    - payment_authorized:
+        usage: GAUGE
+        description: PaymentAuthorized publications
+    - order_shipped:
+        usage: GAUGE
+        description: OrderShipped publications
+    - shipped_jobs:
+        usage: GAUGE
+        description: Shipped fulfillment jobs
+corner_invariants:
+  query: |
+    SELECT
+      (SELECT COUNT(*) FROM order_line l JOIN product p ON p.sku = l.sku WHERE p.product_type = 'gift-card' AND l.sale_price <> l.list_price) AS gift_card_discounted,
+      (SELECT COUNT(*) FROM stock WHERE quantity < 0) AS stock_negative
+  metrics:
+    - gift_card_discounted:
+        usage: GAUGE
+        description: Gift card lines whose sale price is not the list price
+    - stock_negative:
+        usage: GAUGE
+        description: Stock rows below zero
+corner_payment:
+  query: |
+    SELECT COUNT(*) AS payment_mismatch
+    FROM shop_order o
+    JOIN gateway.gateway_authorization g ON g.id = o.payment_id
+    WHERE o.payment_status = 'CAPTURED'
+      AND g.amount <> (
+        (SELECT COALESCE(SUM(l.sale_price * l.quantity), 0) FROM order_line l WHERE l.order_id = o.id) + o.shipping_fee
+      ) * 100
+  metrics:
+    - payment_mismatch:
+        usage: GAUGE
+        description: Captured gateway cents that disagree with the order total

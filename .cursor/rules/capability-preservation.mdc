@@ -1,0 +1,18 @@
+---
+description: Forbidden to remove or disable a capability already in this project
+alwaysApply: true
+---
+
+# Capabilities stay
+
+A dependency, starter, autoconfiguration, or feature that is in the project stays in the project and stays enabled.
+
+Forbidden, with no exception for boot failure, test failure, missing Docker, compile errors, or simplification:
+
+- Deleting a dependency from the build
+- `spring.autoconfigure.exclude`
+- Setting `enabled=false` on Liquibase, Redis, Elasticsearch, Security, OAuth2, Modulith, or JPA
+- Commenting out a starter and leaving a smaller substitute
+- Treating a missing server as a reason to delete the feature
+
+A dependency is removed only when the current user message names that dependency and uses the word remove or delete for it. No other sentence counts.

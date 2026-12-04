@@ -1,0 +1,39 @@
+{
+  "uid": "corner-shop",
+  "title": "Shop",
+  "schemaVersion": 39,
+  "tags": ["corner", "business"],
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "type": "text",
+      "title": "SLO",
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 0 },
+      "options": {
+        "mode": "markdown",
+        "content": "The shop has not chosen an availability target. When it does, page on burn rate 14.4 for both 1h and 5m, burn rate 6 for both 6h and 30m, and ticket on burn rate 1 for both 3d and 6h. The threshold is the burn rate times (1 - SLO). A 402 is a decline and stays off that budget."
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Declines (402), not an error budget",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [{ "refId": "A", "expr": "sum(rate(payment_client_seconds_count{operation=\"authorize\",status=\"402\"}[1m]))" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Authorize successes",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [{ "refId": "A", "expr": "sum(rate(payment_client_seconds_count{operation=\"authorize\",status=\"200\"}[1m]))" }]
+    },
+    {
+      "type": "timeseries",
+      "title": "Checkout creates versus other checkout statuses",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 12 },
+      "targets": [{ "refId": "A", "expr": "sum by (status) (rate(http_server_requests_seconds_count{uri=\"/api/checkout\"}[1m]))" }]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-shop
+      author: corner-shelf
+      changes:
+        - sqlFile:
+            path: 001-shop.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+  - changeSet:
+      id: 002-event-publication
+      author: corner-shelf
+      changes:
+        - sqlFile:
+            path: 002-event-publication.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+  - changeSet:
+      id: 003-checkout-claim
+      author: corner-shelf
+      changes:
+        - sqlFile:
+            path: 003-checkout-claim.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+  - changeSet:
+      id: 004-pay-ship-notify
+      author: corner-shelf
+      changes:
+        - sqlFile:
+            path: 004-pay-ship-notify.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+  - changeSet:
+      id: 005-fulfillment-times
+      author: corner-shelf
+      changes:
+        - sqlFile:
+            path: 005-fulfillment-times.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+  - changeSet:
+      id: 006-payment-token
+      author: corner-shelf
+      changes:
+        - sqlFile:
+            path: 006-payment-token.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+  - changeSet:
+      id: 007-drop-local-charge
+      author: corner-shelf
+      changes:
+        - sqlFile:
+            path: 007-drop-local-charge.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+  - changeSet:
+      id: 008-read-indexes
+      author: corner-shelf
+      changes:
+        - sqlFile:
+            path: 008-read-indexes.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+  - changeSet:
+      id: 010-author-index
+      author: corner-shelf
+      changes:
+        - sqlFile:
+            path: 010-author-index.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+  - changeSet:
+      id: 011-stock-buckets
+      author: corner-shelf
+      changes:
+        - sqlFile:
+            path: 011-stock-buckets.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+  - changeSet:
+      id: 009-authorization-cancel
+      author: corner-shelf
+      changes:
+        - sqlFile:
+            path: 009-authorization-cancel.sql
+            relativeToChangelogFile: true
+            splitStatements: true
+  - changeSet:
+      id: 012-checkout-pending
+      author: corner-shelf
+      changes:
+        - sqlFile:
+            path: 012-checkout-pending.sql
+            relativeToChangelogFile: true
+            splitStatements: true

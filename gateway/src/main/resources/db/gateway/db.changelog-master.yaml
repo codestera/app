@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-gateway-authorization
+      author: corner-payment
+      changes:
+        - sqlFile:
+            path: 001-gateway-authorization.sql
+            relativeToChangelogFile: true
+            splitStatements: true

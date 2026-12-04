@@ -1,0 +1,22 @@
+---
+description: A Java construct is allowed only as the mechanism that performs the behavior
+alwaysApply: true
+---
+
+# Language constructs
+
+A collection, lock, generic type, anonymous class, or nested class stays only when that construct is the code that performs the shop behavior. A second copy kept so the construct remains visible is forbidden. Delete the copy. Do not add the real mechanism beside it.
+
+Forbidden:
+
+- An in-memory map, set, queue, or repository that duplicates rows stored in Postgres or Redis
+- `synchronized` on an object loaded for a single request
+- `Hashtable`, or any other in-memory table, used as the stock lock
+- A field that is updated and then discarded on the next read
+
+Required placement:
+
+- Two HTTP requests with the same cart id are serialized by one lock owned by the cart service, held across the Redis read, the change, and the Redis write
+- Stock is reserved with a pessimistic lock inside the order transaction, in sku order, all or nothing
+- Undo is a `Deque` on the cart. Dock order is a `PriorityQueue` built from unshipped jobs for that ship operation. Email order is a `Queue` built from unsent outbox rows for that send operation. Those structures are not saved as a second store
+- Gift cards are shippable and are not discountable. A priced shelf's type bound excludes them
